@@ -151,3 +151,21 @@ fun MiniModesWidgetContent(d: WidgetData) {
     }
 }
 
+
+/** E · battery and the devices connected over multipoint, as of the last sync. */
+@Composable
+fun DevicesWidgetContent(d: WidgetData) {
+    Row(GlanceModifier.card(d).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(GlanceModifier.width(70.dp)) {
+            Text(pctText(d), style = style(19.sp, if (d.low && d.connected) WColors.orange else WColors.text))
+            Text(if (d.connected) "QC Ultra" else "Offline", style = style(11.sp, WColors.sub, bold = false), maxLines = 1)
+        }
+        Column(GlanceModifier.defaultWeight()) {
+            if (d.connected && d.devices.isNotEmpty()) {
+                d.devices.take(2).forEach { Text(it, style = style(13.sp), maxLines = 1) }
+            } else {
+                Text(if (d.connected) "Open the app to sync" else "Not connected", style = style(13.sp, WColors.sub), maxLines = 1)
+            }
+        }
+    }
+}

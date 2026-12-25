@@ -27,8 +27,11 @@ class DashboardWidget : HeadsetWidget({ DashboardWidgetContent(it) })
 class MiniBatteryWidget : HeadsetWidget({ MiniBatteryWidgetContent(it) })
 class MiniModesWidget : HeadsetWidget({ MiniModesWidgetContent(it) })
 
+class DevicesWidget : HeadsetWidget({ DevicesWidgetContent(it) })
+
 val ALL_WIDGETS: List<GlanceAppWidget> = listOf(
     RingWidget(), BigNumberWidget(), ModeBarWidget(), DashboardWidget(), MiniBatteryWidget(), MiniModesWidget(),
+    DevicesWidget(),
 )
 
 class RingWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = RingWidget() }
@@ -37,3 +40,4 @@ class ModeBarWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceApp
 class DashboardWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = DashboardWidget() }
 class MiniBatteryWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = MiniBatteryWidget() }
 class MiniModesWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = MiniModesWidget() }
+class DevicesWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = DevicesWidget() }

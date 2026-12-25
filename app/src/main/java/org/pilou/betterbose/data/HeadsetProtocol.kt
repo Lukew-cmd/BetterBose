@@ -13,6 +13,7 @@ object Addr {
     val AUTO_PAUSE = 1 to 24
     val BATTERY = 2 to 2
     val SOURCES = 4 to 4
+    val DEVICE_INFO = 4 to 5
     val NOTIFY = 9 to 2
     val CURRENT_MODE = 31 to 3
     val MODE_RECORD = 31 to 6
@@ -98,6 +99,21 @@ fun parseSources(p: ByteArray): Pair<Int, Int>? {
     return connected to paired
 }
 
+/** Same reply as [parseSources], keeping each address. Names are filled in from [4.5]. */
+fun parseSourceList(p: ByteArray): List<Source> {
+    if (p.isEmpty()) return emptyList()
+    return (0 until (p.size - 1) / MAC_LEN).map { i ->
+        val mac = p.copyOfRange(1 + i * MAC_LEN, 1 + (i + 1) * MAC_LEN).joinToString(":") { "%02X".format(it) }
+        Source(mac, mac, i < 8 && p[0].u8 shr i and 1 == 1)
+    }
+}
+
+/** [4.5] reply: 6-byte MAC, flags, then a 0x03 marker followed by the name. */
+fun parseDeviceName(p: ByteArray): String? {
+    val marker = (MAC_LEN until p.size).firstOrNull { p[it].u8 == 3 } ?: return null
+    return String(p, marker + 1, p.size - marker - 1, Charsets.UTF_8).trimEnd('\u0000').ifBlank { null }
+}
+
 fun parseModeRecord(index: Int, p: ByteArray): Mode? {
     if (p.size < MODE_NAME_END) return null
     val name = String(p.copyOfRange(MODE_NAME_START, MODE_NAME_END), Charsets.UTF_8).trimEnd('\u0000').trim()
@@ -120,7 +136,14 @@ fun Headset.apply(frame: BmapFrame): Headset {
         Addr.SHORTCUT -> copy(shortcut = parseShortcut(p) ?: shortcut)
         Addr.CURRENT_MODE -> copy(currentMode = parseCurrentMode(p) ?: currentMode)
         Addr.LIVE -> copy(live = parseLive(p) ?: live)
-        Addr.SOURCES -> parseSources(p)?.let { (c, n) -> copy(sourcesConnected = c, sourcesPaired = n) } ?: this
+        Addr.SOURCES -> parseSources(p)?.let { (c, n) ->
+            val names = devices.associate { it.mac to it.name }
+            copy(
+                sourcesConnected = c,
+                sourcesPaired = n,
+                devices = parseSourceList(p).map { it.copy(name = names[it.mac] ?: it.name) },
+            )
+        } ?: this
         else -> this
     }
 }

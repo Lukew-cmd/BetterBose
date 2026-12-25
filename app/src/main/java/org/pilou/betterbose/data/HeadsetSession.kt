@@ -53,7 +53,12 @@ class HeadsetSession(
             get(addr)?.let { h = h.apply(it) }
         }
         h = get(Addr.FIRMWARE)?.takeUnless { it.isError }?.let { h.copy(firmware = it.ascii().substringBefore("+")) } ?: h
-        return h
+        return h.copy(devices = h.devices.map { it.copy(name = readDeviceName(it.mac) ?: it.name) })
+    }
+
+    private suspend fun readDeviceName(mac: String): String? {
+        val bytes = mac.split(":").map { it.toInt(16).toByte() }.toByteArray()
+        return get(Addr.DEVICE_INFO, bytes)?.takeUnless { it.isError }?.let { parseDeviceName(it.payload) }
     }
 
     /** Re-reads what the user can change, to settle values edited while a sync was running. */

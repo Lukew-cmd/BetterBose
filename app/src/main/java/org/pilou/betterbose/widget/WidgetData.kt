@@ -35,6 +35,7 @@ data class WidgetData(
     val modes: List<Mode> = FALLBACK_MODES,
     val phone: String = "",
     val lowThreshold: Int = 20,
+    val devices: List<String> = emptyList(),
 ) {
     val low: Boolean get() = battery != null && battery <= lowThreshold
     val currentName: String? get() = modes.firstOrNull { it.index == currentMode }?.name
@@ -98,6 +99,7 @@ object WidgetStore {
             modes = quickModes(snapshot?.modes.orEmpty()),
             phone = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL,
             lowThreshold = prefs.alerts.value.threshold,
+            devices = snapshot?.devices.orEmpty().filter { it.connected }.map { it.name },
         ).also { _state.value = it; loaded = true }
     }
 

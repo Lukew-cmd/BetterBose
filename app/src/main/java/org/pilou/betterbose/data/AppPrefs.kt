@@ -78,6 +78,7 @@ private fun Headset.toJson(): JSONObject = JSONObject().apply {
     shortcut?.let { put("shortcut", it) }
     sourcesConnected?.let { put("srcC", it) }
     sourcesPaired?.let { put("srcP", it) }
+    put("devices", JSONArray(devices.map { JSONObject().put("m", it.mac).put("n", it.name).put("c", it.connected) }))
 }
 
 private fun JSONObject.intOrNull(k: String): Int? = if (has(k)) getInt(k) else null
@@ -97,5 +98,8 @@ private fun headsetFromJson(o: JSONObject): Headset {
         multipoint = o.boolOrNull("multipoint"), autoPause = o.boolOrNull("autoPause"),
         shortcut = if (o.has("shortcut")) o.getString("shortcut") else null,
         sourcesConnected = o.intOrNull("srcC"), sourcesPaired = o.intOrNull("srcP"),
+        devices = o.optJSONArray("devices")?.let { arr ->
+            (0 until arr.length()).map { arr.getJSONObject(it) }.map { Source(it.getString("m"), it.getString("n"), it.getBoolean("c")) }
+        }.orEmpty(),
     )
 }

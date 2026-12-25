@@ -9,7 +9,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "org.pilou.betterbose"
+        applicationId = "org.pilou.betterbose.mine"
         minSdk = 33
         targetSdk = 36
         versionCode = 5
