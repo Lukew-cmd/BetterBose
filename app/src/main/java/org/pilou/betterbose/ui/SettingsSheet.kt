@@ -56,7 +56,6 @@ fun SettingsSheet(
     onAlerts: (AlertSettings) -> Unit,
     onAllowNotifications: () -> Unit,
     onRename: (String) -> Unit,
-    onDevice: (String, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     BackHandler(visible, onDismiss)
@@ -93,23 +92,6 @@ fun SettingsSheet(
                 Spacer(Modifier.height(22.dp))
                 AlertsSection(alerts, canNotify, onAlerts, onAllowNotifications)
                 Spacer(Modifier.height(22.dp))
-                if (headset.devices.isNotEmpty()) {
-                    SectionLabel("Devices")
-                    Card(verticalPadding = 4.dp) {
-                        Column {
-                            headset.devices.sortedByDescending { it.connected }.forEachIndexed { i, d ->
-                                SettingsRow(d.name, divider = i > 0) {
-                                    if (d.thisPhone) {
-                                        BasicText("This phone", style = Type.callout)
-                                    } else {
-                                        Toggle(d.connected, { onDevice(d.mac, it) })
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(22.dp))
-                }
                 SectionLabel("About")
                 Card(verticalPadding = 4.dp) {
                     Column {

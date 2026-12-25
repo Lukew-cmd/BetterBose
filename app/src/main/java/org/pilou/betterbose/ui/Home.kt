@@ -50,6 +50,10 @@ private fun SettingsCard(headset: Headset, repo: HeadsetRepository) {
             headset.multipoint?.let { on ->
                 SettingsRow("Multipoint", divider = divider()) { Toggle(on, repo::setMultipoint) }
             }
+            if (headset.devices.isNotEmpty()) {
+                DeviceRows(headset, repo::setDeviceConnected)
+                first = false
+            }
             headset.autoPause?.let { on ->
                 SettingsRow("Pause when removed", divider = divider()) { Toggle(on, repo::setAutoPause) }
             }
@@ -59,7 +63,7 @@ private fun SettingsCard(headset: Headset, repo: HeadsetRepository) {
                 }
             }
             headset.shortcut?.let { SettingsRow("Shortcut button", divider = divider()) { Value(it) } }
-            headset.sourcesConnected?.let { n ->
+            headset.sourcesConnected?.takeIf { headset.devices.isEmpty() }?.let { n ->
                 SettingsRow("Devices", divider = divider()) { Value("$n connected") }
             }
         }

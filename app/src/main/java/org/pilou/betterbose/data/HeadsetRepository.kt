@@ -25,7 +25,8 @@ private const val RECONNECT_DELAY_MS = 2000L
 private const val CONNECT_TIMEOUT_MS = 30_000L
 private const val CONNECT_RETRIES = 3
 private const val RETRY_DELAY_MS = 3000L
-private const val DEVICE_SETTLE_MS = 4000L
+private const val DEVICE_CHECK_MS = 2000L
+private const val DEVICE_CHECKS = 5
 
 /** Owns the connection lifecycle and exposes one observable [ConnectionState]. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -246,21 +247,38 @@ class HeadsetRepository(
 
     fun setAutoPause(on: Boolean) = write({ it.copy(autoPause = on) }) { it.setAutoPause(on) }
 
-    /** Connects or disconnects another device, then re-reads what actually happened. */
+    /** Connects or disconnects another device, then checks what actually happened. */
     fun setDeviceConnected(mac: String, on: Boolean) {
         val s = session ?: return
+        note(mac, if (on) "Connecting..." else "Disconnecting...")
         scope.launch {
-            runCatching {
-                s.setDeviceConnected(mac, on)
-                delay(DEVICE_SETTLE_MS)
-                val current = (_state.value as? ConnectionState.Connected)?.headset ?: return@launch
-                val fresh = s.withDevices(current)
-                if (session !== s) return@launch
-                edit { it.copy(devices = fresh.devices, sourcesConnected = fresh.sourcesConnected) }
-                (_state.value as? ConnectionState.Connected)?.let { prefs.saveHeadset(it.headset) }
-            }.onFailure { log("device switch failed: ${it.message}") }
+            val result = runCatching {
+                val reply = s.setDeviceConnected(mac, on).lastOrNull()
+                var changed = false
+                var tries = 0
+                while (!changed && tries < DEVICE_CHECKS && reply?.isError != true) {
+                    delay(DEVICE_CHECK_MS)
+                    val current = (_state.value as? ConnectionState.Connected)?.headset ?: break
+                    val fresh = s.withDevices(current)
+                    if (session !== s) return@launch
+                    edit { it.copy(devices = fresh.devices, sourcesConnected = fresh.sourcesConnected) }
+                    changed = fresh.devices.any { it.mac == mac && it.connected == on }
+                    tries++
+                }
+                when {
+                    changed -> null
+                    reply == null -> "No reply from headphones"
+                    reply.isError -> "Refused (code ${reply.payload.firstOrNull() ?: "?"})"
+                    else -> if (on) "Didn't connect" else "Didn't disconnect"
+                }
+            }.getOrElse { log("device switch failed: ${it.message}"); "Couldn't send" }
+            note(mac, result)
+            (_state.value as? ConnectionState.Connected)?.let { prefs.saveHeadset(it.headset) }
         }
     }
+
+    private fun note(mac: String, text: String?) =
+        edit { it.copy(deviceNotes = if (text == null) it.deviceNotes - mac else it.deviceNotes + (mac to text)) }
 
     fun rename(name: String) = write({ it.copy(name = name) }) { it.rename(name) }
 }

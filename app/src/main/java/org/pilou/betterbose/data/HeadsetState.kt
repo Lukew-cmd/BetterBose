@@ -60,6 +60,8 @@ data class Headset(
     val sourcesConnected: Int? = null,
     val sourcesPaired: Int? = null,
     val devices: List<Source> = emptyList(),
+    /** Progress or failure of the last connect/disconnect, by address. Not saved. */
+    val deviceNotes: Map<String, String> = emptyMap(),
 )
 
 sealed interface ConnectionState {

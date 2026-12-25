@@ -82,7 +82,6 @@ fun App(
                 onAlerts = vm::setAlerts,
                 onAllowNotifications = onRequestNotifications,
                 onRename = vm.repo::rename,
-                onDevice = vm.repo::setDeviceConnected,
                 onDismiss = { showSettings = false },
             )
         }
