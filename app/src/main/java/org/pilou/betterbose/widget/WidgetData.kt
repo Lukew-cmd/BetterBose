@@ -104,7 +104,9 @@ object WidgetStore {
             ),
             phone = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL,
             lowThreshold = prefs.alerts.value.threshold,
-            devices = snapshot?.devices.orEmpty().filterNot { it.thisPhone }.take(WIDGET_DEVICES),
+            devices = prefs.deviceLayout.value.let { layout ->
+                layout.arrange(snapshot?.devices.orEmpty()).filter { it.mac !in layout.offWidget }.take(WIDGET_DEVICES)
+            },
         ).also { _state.value = it; loaded = true }
     }
 

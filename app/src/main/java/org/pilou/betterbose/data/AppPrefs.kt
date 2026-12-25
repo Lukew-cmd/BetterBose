@@ -52,6 +52,21 @@ class AppPrefs private constructor(private val context: Context) {
         touch()
     }
 
+    private val _deviceLayout = MutableStateFlow(
+        DeviceLayout(
+            order = sp.getString(K_ORDER, "").orEmpty().split(",").filter { it.isNotEmpty() },
+            offWidget = sp.getStringSet(K_OFF_WIDGET, emptySet()).orEmpty().toSet(),
+        ),
+    )
+    /** Your device order and widget picks. Stored on this phone only. */
+    val deviceLayout: StateFlow<DeviceLayout> = _deviceLayout.asStateFlow()
+
+    fun setDeviceLayout(layout: DeviceLayout) {
+        sp.edit().putString(K_ORDER, layout.order.joinToString(",")).putStringSet(K_OFF_WIDGET, layout.offWidget).apply()
+        _deviceLayout.value = layout
+        touch()
+    }
+
     fun saveHeadset(h: Headset) {
         sp.edit().putString(K_HEADSET, h.toJson().toString()).apply()
         WidgetStore.refresh(context)
@@ -68,6 +83,8 @@ class AppPrefs private constructor(private val context: Context) {
         private const val K_STEP = "alert_low_step"
         private const val K_ASKED = "asked_notifications"
         private const val K_HEADSET = "headset"
+        private const val K_ORDER = "device_order"
+        private const val K_OFF_WIDGET = "devices_off_widget"
         private const val K_HIDDEN = "hidden_modes"
 
         @Volatile private var instance: AppPrefs? = null
