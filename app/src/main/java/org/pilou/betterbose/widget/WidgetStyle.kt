@@ -116,10 +116,7 @@ fun ModeButton(d: WidgetData, mode: Mode, modifier: GlanceModifier, label: Boole
         modifier = modifier.cornerRadius(radius).background(if (on) WColors.chipOn else WColors.chip).clickable(action),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(ImageProvider(modeIcon(mode.name)), mode.name, GlanceModifier.size(iconSize), colorFilter = ColorFilter.tint(tint))
-            if (label) Text(mode.name, style = style(11.sp, tint), maxLines = 1, modifier = GlanceModifier.padding(top = 2.dp))
-        }
+        Text(mode.name, style = style(11.sp, tint), maxLines = 1)
     }
 }
 
