@@ -12,7 +12,7 @@ android {
         applicationId = "org.pilou.betterbose.mine"
         minSdk = 33
         targetSdk = 36
-        versionCode = 5
+        versionCode = 100 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0)
         versionName = "1.0.1"
     }
 
