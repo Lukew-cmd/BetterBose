@@ -39,6 +39,19 @@ class AppPrefs private constructor(private val context: Context) {
         get() = sp.getBoolean(K_ASKED, false)
         set(value) = sp.edit().putBoolean(K_ASKED, value).apply()
 
+    private val _hiddenModes = MutableStateFlow(
+        sp.getStringSet(K_HIDDEN, emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }.toSet(),
+    )
+    /** Modes left out of the app and widgets. Stored on this phone only. */
+    val hiddenModes: StateFlow<Set<Int>> = _hiddenModes.asStateFlow()
+
+    fun setModeShown(index: Int, shown: Boolean) {
+        val hidden = if (shown) _hiddenModes.value - index else _hiddenModes.value + index
+        sp.edit().putStringSet(K_HIDDEN, hidden.map { it.toString() }.toSet()).apply()
+        _hiddenModes.value = hidden
+        touch()
+    }
+
     fun saveHeadset(h: Headset) {
         sp.edit().putString(K_HEADSET, h.toJson().toString()).apply()
         WidgetStore.refresh(context)
@@ -55,6 +68,7 @@ class AppPrefs private constructor(private val context: Context) {
         private const val K_STEP = "alert_low_step"
         private const val K_ASKED = "asked_notifications"
         private const val K_HEADSET = "headset"
+        private const val K_HIDDEN = "hidden_modes"
 
         @Volatile private var instance: AppPrefs? = null
 

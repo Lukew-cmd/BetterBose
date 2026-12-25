@@ -1,5 +1,9 @@
 package org.pilou.betterbose.ui
 
+import org.pilou.betterbose.data.AppPrefs
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,13 +47,34 @@ val SectionPadding = Modifier.padding(start = 18.dp, end = 18.dp, top = 22.dp)
 
 @Composable
 fun ModeCarousel(modes: List<Mode>, current: Int?, onSelect: (Int) -> Unit) {
+    val prefs = AppPrefs.get(LocalContext.current)
+    val hidden by prefs.hiddenModes.collectAsState()
+    var editing by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(top = 22.dp)) {
-        SectionLabel("Mode", Modifier.padding(horizontal = 18.dp))
+        SectionLabel("Mode", Modifier.padding(horizontal = 18.dp)) {
+            BasicText(
+                if (editing) "Done" else "Edit",
+                style = Type.label.copy(color = Palette.blue),
+                modifier = Modifier.clickableNoRipple { editing = !editing },
+            )
+        }
+        if (editing) {
+            Card(Modifier.padding(horizontal = 18.dp), verticalPadding = 4.dp) {
+                Column {
+                    modes.forEachIndexed { i, mode ->
+                        SettingsRow(mode.name, divider = i > 0) {
+                            Toggle(mode.index !in hidden, { prefs.setModeShown(mode.index, it) })
+                        }
+                    }
+                }
+            }
+            return@Column
+        }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(modes, key = { it.index }) { mode -> ModeCard(mode, mode.index == current) { onSelect(mode.index) } }
+            items(modes.filter { it.index !in hidden }, key = { it.index }) { mode -> ModeCard(mode, mode.index == current) { onSelect(mode.index) } }
         }
     }
 }

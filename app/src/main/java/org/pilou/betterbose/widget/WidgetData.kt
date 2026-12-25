@@ -51,10 +51,9 @@ fun modeIcon(name: String): Int = when (name.lowercase()) {
 
 /** Quiet, Aware, Immersion, then the first mode you made yourself (falls back to Cinema). */
 private fun quickModes(all: List<Mode>): List<Mode> {
-    if (all.isEmpty()) return FALLBACK_MODES
     val presets = all.filter { it.isPreset && it.index < 3 }
     val extra = all.firstOrNull { !it.isPreset } ?: all.firstOrNull { it.index == 3 }
-    return (presets + listOfNotNull(extra)).take(QUICK_MODES)
+    return (presets + listOfNotNull(extra) + all).distinct().take(QUICK_MODES)
 }
 
 /** Shared, observable widget state; widgets collect it so a refresh re-renders open sessions too. */
@@ -96,7 +95,9 @@ object WidgetStore {
             connected = live != null,
             battery = live?.let(::systemBattery) ?: snapshot?.battery,
             currentMode = snapshot?.currentMode,
-            modes = quickModes(snapshot?.modes.orEmpty()),
+            modes = quickModes(
+                snapshot?.modes.orEmpty().ifEmpty { FALLBACK_MODES }.filter { it.index !in prefs.hiddenModes.value },
+            ),
             phone = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL,
             lowThreshold = prefs.alerts.value.threshold,
             devices = snapshot?.devices.orEmpty().filter { it.connected }.map { it.name },
