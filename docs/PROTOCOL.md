@@ -28,3 +28,8 @@ Modes on this unit: 0 Quiet, 1 Aware, 2 Immersion, 3 Cinema, 4 Focus (user), 5-1
 
 References: github.com/aaronsb/bosectl, github.com/Alexma03/open-headset-control,
 github.com/kaledcorona/bose-rfcomm.
+
+## Not yet verified on hardware
+
+Read-only GETs used by the device list, taken from the code of bosectl forks:
+4.4 (paired device addresses with a connected mask) and 4.5 + `[mac]` (device name).
