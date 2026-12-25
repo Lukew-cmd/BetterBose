@@ -50,6 +50,15 @@ object Headsets {
         true
     }
 
+    /** Widget device button: waits for the result so the process stays alive until it is saved. */
+    suspend fun setDeviceFromWidget(context: Context, mac: String, on: Boolean): Unit =
+        withContext(Dispatchers.Main.immediate) {
+            val r = repo(context)
+            r.start()
+            if (!foreground) scheduleStop(context)
+            if (r.ensureLinked()) r.setDeviceConnected(mac, on)?.join()
+        }
+
     private fun scheduleStop(context: Context) {
         stopJob?.cancel()
         stopJob = scope.launch {

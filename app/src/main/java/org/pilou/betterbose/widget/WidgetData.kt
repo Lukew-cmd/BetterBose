@@ -22,9 +22,11 @@ import org.pilou.betterbose.alerts.BatteryAlerts
 import org.pilou.betterbose.data.AppPrefs
 import org.pilou.betterbose.data.BoseDevices
 import org.pilou.betterbose.data.Mode
+import org.pilou.betterbose.data.Source
 
 private const val DEBOUNCE_MS = 400L
 private const val QUICK_MODES = 4
+private const val WIDGET_DEVICES = 3
 private val FALLBACK_MODES = listOf(Mode(0, "Quiet", true), Mode(1, "Aware", true), Mode(2, "Immersion", true), Mode(3, "Cinema", true))
 
 /** Everything a widget renders. Built from the last headset snapshot plus live system state. */
@@ -35,7 +37,9 @@ data class WidgetData(
     val modes: List<Mode> = FALLBACK_MODES,
     val phone: String = "",
     val lowThreshold: Int = 20,
-    val devices: List<String> = emptyList(),
+    val devices: List<Source> = emptyList(),
+    /** Address of the device a widget tap is switching right now. */
+    val switching: String? = null,
 ) {
     val low: Boolean get() = battery != null && battery <= lowThreshold
     val currentName: String? get() = modes.firstOrNull { it.index == currentMode }?.name
@@ -100,7 +104,7 @@ object WidgetStore {
             ),
             phone = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL,
             lowThreshold = prefs.alerts.value.threshold,
-            devices = snapshot?.devices.orEmpty().filter { it.connected }.map { it.name },
+            devices = snapshot?.devices.orEmpty().filterNot { it.thisPhone }.take(WIDGET_DEVICES),
         ).also { _state.value = it; loaded = true }
     }
 

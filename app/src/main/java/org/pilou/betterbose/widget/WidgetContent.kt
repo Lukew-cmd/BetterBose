@@ -1,5 +1,9 @@
 package org.pilou.betterbose.widget
 
+import org.pilou.betterbose.data.Source
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.action.clickable
+import androidx.glance.action.actionParametersOf
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -152,20 +156,37 @@ fun MiniModesWidgetContent(d: WidgetData) {
 }
 
 
-/** E · battery and the devices connected over multipoint, as of the last sync. */
+/** E · battery plus a connect button for each of up to three other devices. */
 @Composable
 fun DevicesWidgetContent(d: WidgetData) {
-    Row(GlanceModifier.card(d).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(GlanceModifier.width(70.dp)) {
+    Row(GlanceModifier.card(d).padding(start = 16.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(GlanceModifier.width(58.dp)) {
             Text(pctText(d), style = style(19.sp, if (d.low && d.connected) WColors.orange else WColors.text))
             Text(if (d.connected) "QC Ultra" else "Offline", style = style(11.sp, WColors.sub, bold = false), maxLines = 1)
         }
-        Column(GlanceModifier.defaultWeight()) {
-            if (d.connected && d.devices.isNotEmpty()) {
-                d.devices.take(2).forEach { Text(it, style = style(13.sp), maxLines = 1) }
-            } else {
-                Text(if (d.connected) "Open the app to sync" else "Not connected", style = style(13.sp, WColors.sub), maxLines = 1)
+        Row(GlanceModifier.defaultWeight()) {
+            if (d.devices.isEmpty()) {
+                Text("Open the app to sync", style = style(13.sp, WColors.sub), maxLines = 1)
+            }
+            d.devices.forEachIndexed { i, device ->
+                if (i > 0) Spacer(GlanceModifier.width(6.dp))
+                DeviceButton(d, device, GlanceModifier.defaultWeight().height(44.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun DeviceButton(d: WidgetData, device: Source, modifier: GlanceModifier) {
+    val on = d.connected && device.connected
+    val tint = if (on) WColors.chipOnText else if (d.connected) WColors.text else WColors.sub
+    val action = if (d.connected) {
+        actionRunCallback<SetDeviceAction>(actionParametersOf(SetDeviceAction.MAC_KEY to device.mac))
+    } else openApp()
+    Box(
+        modifier.cornerRadius(14.dp).background(if (on) WColors.chipOn else WColors.chip).clickable(action).padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(if (d.switching == device.mac) "Wait..." else device.name, style = style(11.sp, tint), maxLines = 2)
     }
 }

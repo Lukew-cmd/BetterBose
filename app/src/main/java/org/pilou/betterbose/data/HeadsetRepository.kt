@@ -248,10 +248,10 @@ class HeadsetRepository(
     fun setAutoPause(on: Boolean) = write({ it.copy(autoPause = on) }) { it.setAutoPause(on) }
 
     /** Connects or disconnects another device, then checks what actually happened. */
-    fun setDeviceConnected(mac: String, on: Boolean) {
-        val s = session ?: return
+    fun setDeviceConnected(mac: String, on: Boolean): Job? {
+        val s = session ?: return null
         note(mac, if (on) "Connecting..." else "Disconnecting...")
-        scope.launch {
+        return scope.launch {
             val result = runCatching {
                 val reply = s.setDeviceConnected(mac, on).lastOrNull()
                 var changed = false

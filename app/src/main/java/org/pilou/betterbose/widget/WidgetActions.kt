@@ -40,6 +40,25 @@ class SetModeAction : ActionCallback {
     }
 }
 
+/** Device button on the widget: connects or disconnects that device. */
+class SetDeviceAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val mac = parameters[MAC_KEY] ?: return
+        val before = WidgetStore.state.value
+        if (!before.connected || before.switching != null) return
+        val device = before.devices.firstOrNull { it.mac == mac } ?: return
+        WidgetStore.patch(context) { it.copy(switching = mac) }
+        runCatching { Headsets.setDeviceFromWidget(context, mac, !device.connected) }
+            .onFailure { Log.w(TAG, "widget device switch failed", it) }
+        WidgetStore.patch(context) { it.copy(switching = null) }
+        WidgetStore.refresh(context)
+    }
+
+    companion object {
+        val MAC_KEY = ActionParameters.Key<String>("mac")
+    }
+}
+
 /** Headset link up or down (ACL broadcasts reach manifest receivers): redraw widgets, re-arm the low battery reminder. */
 class BluetoothChangeReceiver : BroadcastReceiver() {
     @SuppressLint("MissingPermission")
