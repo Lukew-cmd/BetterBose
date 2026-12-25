@@ -25,6 +25,7 @@ private const val RECONNECT_DELAY_MS = 2000L
 private const val CONNECT_TIMEOUT_MS = 30_000L
 private const val CONNECT_RETRIES = 3
 private const val RETRY_DELAY_MS = 3000L
+private const val DEVICE_SETTLE_MS = 4000L
 
 /** Owns the connection lifecycle and exposes one observable [ConnectionState]. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -244,6 +245,22 @@ class HeadsetRepository(
     fun setMultipoint(on: Boolean) = write({ it.copy(multipoint = on) }) { it.setMultipoint(on) }
 
     fun setAutoPause(on: Boolean) = write({ it.copy(autoPause = on) }) { it.setAutoPause(on) }
+
+    /** Connects or disconnects another device, then re-reads what actually happened. */
+    fun setDeviceConnected(mac: String, on: Boolean) {
+        val s = session ?: return
+        scope.launch {
+            runCatching {
+                s.setDeviceConnected(mac, on)
+                delay(DEVICE_SETTLE_MS)
+                val current = (_state.value as? ConnectionState.Connected)?.headset ?: return@launch
+                val fresh = s.withDevices(current)
+                if (session !== s) return@launch
+                edit { it.copy(devices = fresh.devices, sourcesConnected = fresh.sourcesConnected) }
+                (_state.value as? ConnectionState.Connected)?.let { prefs.saveHeadset(it.headset) }
+            }.onFailure { log("device switch failed: ${it.message}") }
+        }
+    }
 
     fun rename(name: String) = write({ it.copy(name = name) }) { it.rename(name) }
 }

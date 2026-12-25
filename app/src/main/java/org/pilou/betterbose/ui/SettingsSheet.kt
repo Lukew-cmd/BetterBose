@@ -56,6 +56,7 @@ fun SettingsSheet(
     onAlerts: (AlertSettings) -> Unit,
     onAllowNotifications: () -> Unit,
     onRename: (String) -> Unit,
+    onDevice: (String, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     BackHandler(visible, onDismiss)
@@ -98,7 +99,11 @@ fun SettingsSheet(
                         Column {
                             headset.devices.sortedByDescending { it.connected }.forEachIndexed { i, d ->
                                 SettingsRow(d.name, divider = i > 0) {
-                                    BasicText(if (d.connected) "Connected" else "Paired", style = Type.callout)
+                                    if (d.thisPhone) {
+                                        BasicText("This phone", style = Type.callout)
+                                    } else {
+                                        Toggle(d.connected, { onDevice(d.mac, it) })
+                                    }
                                 }
                             }
                         }

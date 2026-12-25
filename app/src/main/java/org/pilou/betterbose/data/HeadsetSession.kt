@@ -53,12 +53,24 @@ class HeadsetSession(
             get(addr)?.let { h = h.apply(it) }
         }
         h = get(Addr.FIRMWARE)?.takeUnless { it.isError }?.let { h.copy(firmware = it.ascii().substringBefore("+")) } ?: h
-        return h.copy(devices = h.devices.map { it.copy(name = readDeviceName(it.mac) ?: it.name) })
+        return withDevices(h)
     }
 
-    private suspend fun readDeviceName(mac: String): String? {
-        val bytes = mac.split(":").map { it.toInt(16).toByte() }.toByteArray()
-        return get(Addr.DEVICE_INFO, bytes)?.takeUnless { it.isError }?.let { parseDeviceName(it.payload) }
+    /** Fills in name and state for every paired device. */
+    suspend fun withDevices(h: Headset): Headset {
+        if (h.devices.isEmpty()) return h
+        val list = h.devices.map { readDevice(it.mac) ?: it }
+        return h.copy(devices = list, sourcesConnected = list.count { it.connected })
+    }
+
+    private suspend fun readDevice(mac: String): Source? =
+        get(Addr.DEVICE_INFO, macBytes(mac))?.takeUnless { it.isError }?.let { parseDevice(mac, it.payload) }
+
+    /** Asks the headphones to connect or drop one of their paired devices. */
+    suspend fun setDeviceConnected(mac: String, on: Boolean) = withContext(io) {
+        val addr = if (on) Addr.DEVICE_CONNECT else Addr.DEVICE_DISCONNECT
+        val payload = if (on) bytesOf(0) + macBytes(mac) else macBytes(mac)
+        client.request(addr.first, addr.second, Op.START, payload, timeoutMs = MODE_SWITCH_TIMEOUT_MS)
     }
 
     /** Re-reads what the user can change, to settle values edited while a sync was running. */

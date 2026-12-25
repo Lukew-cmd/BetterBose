@@ -29,7 +29,9 @@ Modes on this unit: 0 Quiet, 1 Aware, 2 Immersion, 3 Cinema, 4 Focus (user), 5-1
 References: github.com/aaronsb/bosectl, github.com/Alexma03/open-headset-control,
 github.com/kaledcorona/bose-rfcomm.
 
-## Not yet verified on hardware
+## Paired devices
 
-Read-only GETs used by the device list, taken from the code of bosectl forks:
-4.4 (paired device addresses with a connected mask) and 4.5 + `[mac]` (device name).
+Reported for 1st gen (`0x4066`) in github.com/aaronsb/bosectl issue 46, not verified here.
+4.4 GET lists addresses. 4.5 GET `[mac]` replies `[mac][state][2 bytes][name]`, state bit 0 connected,
+bit 1 asking phone. 4.1 START `[00][mac]` connects.
+4.2 START `[mac]` disconnects: from github.com/narendran-kannan/quietcontrol, unverified on 1st gen.

@@ -43,7 +43,7 @@ enum class EqBand(val code: Int, val label: String) {
 }
 
 /** A device the headphones are paired with. */
-data class Source(val mac: String, val name: String, val connected: Boolean)
+data class Source(val mac: String, val name: String, val connected: Boolean, val thisPhone: Boolean = false)
 
 data class Headset(
     val name: String = "QC Ultra",

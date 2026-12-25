@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.pilou.betterbose.data.AppPrefs
 import org.pilou.betterbose.data.ConnectionState
 import org.pilou.betterbose.alerts.BatteryAlerts
 import androidx.compose.runtime.remember
@@ -48,9 +49,11 @@ fun App(
                     HomeContent(st.headset, st.syncing, vm.phoneName, vm.repo) { showSettings = true }
                 is ConnectionState.Connecting -> ConnectingScreen(st.name)
                 is ConnectionState.Disconnected -> EmptyScreen(
-                    title = "Headphones not connected",
-                    message = st.error
-                        ?: "Turn them on and they'll show up here automatically. No need to re-pair.",
+                    title = "Headphones offline",
+                    message = listOfNotNull(
+                        AppPrefs.get(context).loadHeadset()?.battery?.let { "Last battery: $it%." },
+                        st.error ?: "Turn them on and they'll show up here automatically.",
+                    ).joinToString(" "),
                     action = if (st.canConnect) "Connect" else null,
                     onAction = vm.repo::connectManually,
                     secondary = "Bluetooth settings" to onOpenBluetooth,
@@ -79,6 +82,7 @@ fun App(
                 onAlerts = vm::setAlerts,
                 onAllowNotifications = onRequestNotifications,
                 onRename = vm.repo::rename,
+                onDevice = vm.repo::setDeviceConnected,
                 onDismiss = { showSettings = false },
             )
         }
