@@ -25,6 +25,7 @@ private const val RECONNECT_DELAY_MS = 2000L
 private const val CONNECT_TIMEOUT_MS = 30_000L
 private const val CONNECT_RETRIES = 3
 private const val RETRY_DELAY_MS = 3000L
+private const val POWER_OFF_SETTLE_MS = 1000L
 private const val DEVICE_CHECK_MS = 2000L
 private const val DEVICE_CHECKS = 5
 
@@ -279,6 +280,17 @@ class HeadsetRepository(
 
     private fun note(mac: String, text: String?) =
         edit { it.copy(deviceNotes = if (text == null) it.deviceNotes - mac else it.deviceNotes + (mac to text)) }
+
+    fun powerOff() {
+        val s = session ?: return
+        scope.launch {
+            if (runCatching { s.powerOff() }.isFailure) return@launch log("power off failed")
+            delay(POWER_OFF_SETTLE_MS)
+            if (session !== s) return@launch
+            dropSession()
+            idle()
+        }
+    }
 
     fun rename(name: String) = write({ it.copy(name = name) }) { it.rename(name) }
 }

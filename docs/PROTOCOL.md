@@ -35,3 +35,8 @@ Reported for 1st gen (`0x4066`) in github.com/aaronsb/bosectl issue 46, not veri
 4.4 GET lists addresses. 4.5 GET `[mac]` replies `[mac][state][2 bytes][name]`, state bit 0 connected,
 bit 1 asking phone. 4.1 START `[00][mac]` connects.
 4.2 START `[mac]` disconnects: from github.com/narendran-kannan/quietcontrol, unverified on 1st gen.
+
+## Power
+
+7.4 START `[00]` turns the headphones off. They disconnect without a reply.
+From github.com/MadEyez/quietrebellion.

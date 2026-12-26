@@ -111,5 +111,10 @@ class HeadsetSession(
 
     suspend fun rename(name: String): BmapFrame? = setGet(Addr.NAME, name.toByteArray(Charsets.UTF_8))
 
+    /** Turns the headphones off. They drop the link without replying, so nothing is awaited. */
+    suspend fun powerOff() = withContext(io) {
+        client.send(BmapFrame(Addr.POWER.first, Addr.POWER.second, Op.START, bytesOf(0)))
+    }
+
     suspend fun pumpPushes() = withContext(io) { client.drainUnsolicited() }
 }

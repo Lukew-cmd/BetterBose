@@ -37,6 +37,7 @@ fun HomeContent(headset: Headset, syncing: Boolean, phone: String, repo: Headset
         }
         headset.eq?.let { EqualizerCard(it, repo::setEq, repo::resetEq) }
         SettingsCard(headset, repo)
+        if (!syncing) PowerButton(repo::powerOff)
         Spacer(Modifier.height(40.dp))
     }
 }

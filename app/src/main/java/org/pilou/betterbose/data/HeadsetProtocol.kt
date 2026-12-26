@@ -14,6 +14,7 @@ object Addr {
     val BATTERY = 2 to 2
     val SOURCES = 4 to 4
     val DEVICE_INFO = 4 to 5
+    val POWER = 7 to 4
     val DEVICE_CONNECT = 4 to 1
     val DEVICE_DISCONNECT = 4 to 2
     val NOTIFY = 9 to 2
