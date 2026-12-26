@@ -284,7 +284,10 @@ class HeadsetRepository(
     fun powerOff() {
         val s = session ?: return
         scope.launch {
-            if (runCatching { s.powerOff() }.isFailure) return@launch log("power off failed")
+            if (runCatching { s.powerOff() }.isFailure) {
+                log("power off failed")
+                return@launch
+            }
             delay(POWER_OFF_SETTLE_MS)
             if (session !== s) return@launch
             dropSession()
